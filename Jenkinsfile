@@ -6,7 +6,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/Sakthi5577/SakthiRTN-Timbers.git'
+                    url: 'https://github.com/barathrajs123/sonarqube-demo.git'
             }
         }
 

@@ -17,7 +17,7 @@ pipeline {
 
                     withSonarQubeEnv('SonarQube') {
                         sh """
-                            ${scannerHome}/bin/SonarQube Scanner \
+                            ${scannerHome}/bin/sonar-scanner \
                             -Dsonar.projectKey=task1 \
                             -Dsonar.sources=src \
                             -Dsonar.exclusions=node_modules/**,dist/**

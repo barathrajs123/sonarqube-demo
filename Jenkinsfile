@@ -13,11 +13,11 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 script {
-                    def scannerHome = tool 'sonar-token'
+                    def scannerHome = tool 'SonarQube Scanner'
 
                     withSonarQubeEnv('SonarQube') {
                         sh """
-                            ${scannerHome}/bin/sonar-token \
+                            ${scannerHome}/bin/SonarQube Scanner \
                             -Dsonar.projectKey=task1 \
                             -Dsonar.sources=src \
                             -Dsonar.exclusions=node_modules/**,dist/**

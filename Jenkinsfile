@@ -1,56 +1,30 @@
 pipeline {
     agent any
 
-    
-
-    environment {
-        AWS_DEFAULT_REGION = "us-east-1"
-        S3_BUCKET = "eflow-suji-ani"
-        //GIT_REPO = "https://github.com/Anish-RS/RTN-Anish-Timbers.git"
-        SECRET_ID = "SECRET_ID"
-        CLOUDFRONT_DISTRIBUTION_ID = "E6W572WT7Q5OU"
-    }
-
     stages {
+
         stage('Checkout') {
             steps {
-                deleteDir()
-                git branch: "main",
-                    url: "https://github.com/Anish-RS/RTN-Anish-Timbers.git"
-                    //credentialsId: 'jenkins'  // Use your Git repo deploy key
-                    
+                git branch: 'main',
+                    url: 'https://github.com/Sakthi5577/SakthiRTN-Timbers.git'
             }
         }
-        
-        stage('Build React App') {
+
+        stage('SonarQube Analysis') {
             steps {
-                sh '''
-                  npm install
-                  npm run build
-                '''
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=task1 \
+                            -Dsonar.sources=src \
+                            -Dsonar.exclusions=node_modules/**,dist/**
+                        """
+                    }
+                }
             }
         }
-        stage('Deploy to S3') {
-            steps {
-                sh '''
-                aws sts get-caller-identity
-                aws s3 sync dist/ s3://${S3_BUCKET}/ \
-                    --delete \
-                    --exact-timestamps 
-               echo " Deployment completed successfully"    
-                        '''
-            }
-        }
-        stage('CloudFront Cache Invalidation') {
-            steps {
-                sh '''
-                echo "Creating CloudFront invalidation"
-                aws cloudfront create-invalidation \
-                --distribution-id ${CLOUDFRONT_DISTRIBUTION_ID} \
-                --paths "/*"
-               echo " Cache Invalidation completed successfully"    
-                        '''
-            }
-        }        
     }
 }
